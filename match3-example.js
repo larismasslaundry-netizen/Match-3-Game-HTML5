@@ -30,13 +30,17 @@ window.onload = function() {
     };
     
     // All of the different tile colors in RGB
-    var tilecolors = [[255, 128, 128],
-,
+        // All of the different tile colors in RGB
+    var tilecolors = [,
  ,
  ,
  ,
  ,
-                      [255, 255, 255]];
+ ,
+        [255, 255, 255]
+    ];
+
+
     
     // Clusters and moves that were found
     var clusters = [];  // { column, row, length, horizontal }
@@ -216,9 +220,10 @@ window.onload = function() {
                         animationtime = 0;
                     }
                     
-                    findMoves();
-                    findClusters();
+                    moves = [];findMoves();
+                    clusters = [];findClusters();
                 }
+                clusters = [];
             } else if (animationstate == 3) {
                 // Rewind swapping animation
                 if (animationtime > animationtimetotal) {
@@ -277,7 +282,54 @@ window.onload = function() {
         context.fillRect(level.x, level.y, levelwidth, levelheight);
         
         // Render tiles (Permata/Diamond)
-        renderTiles();
+            // Render tiles
+    function renderTiles() {
+        for (var i=0; i<level.columns; i++) {
+            for (var j=0; j<level.rows; j++) {
+                var shift = level.tiles[i][j].shift;
+                var coord = getTileCoordinate(i, j, 0, (animationtime / animationtimetotal) * shift);
+                
+                if (level.tiles[i][j].type >= 0) {
+                    var col = tilecolors[level.tiles[i][j].type];
+                    drawTile(coord.tilex, coord.tiley, col[0], col[1], col[2]);
+                }
+                
+                // Draw the selected tile
+                if (level.selectedtile.selected) {
+                    if (level.selectedtile.column == i && level.selectedtile.row == j) {
+                        drawTile(coord.tilex, coord.tiley, 255, 0, 0);
+                    }
+                }
+            }
+        }
+        
+        // Render the swap animation
+        if (gamestate == gamestates.resolve && (animationstate == 2 || animationstate == 3)) {
+            var shiftx = currentmove.column2 - currentmove.column1;
+            var shifty = currentmove.row2 - currentmove.row1;
+
+            var coord1 = getTileCoordinate(currentmove.column1, currentmove.row1, 0, 0);
+            var coord1shift = getTileCoordinate(currentmove.column1, currentmove.row1, (animationtime / animationtimetotal) * shiftx, (animationtime / animationtimetotal) * shifty);
+            var col1 = tilecolors[level.tiles[currentmove.column1][currentmove.row1].type];
+            
+            var coord2 = getTileCoordinate(currentmove.column2, currentmove.row2, 0, 0);
+            var coord2shift = getTileCoordinate(currentmove.column2, currentmove.row2, (animationtime / animationtimetotal) * -shiftx, (animationtime / animationtimetotal) * -shifty);
+            var col2 = tilecolors[level.tiles[currentmove.column2][currentmove.row2].type];
+            
+            drawTile(coord1.tilex, coord1.tiley, 0, 0, 0);
+            drawTile(coord2.tilex, coord2.tiley, 0, 0, 0);
+            
+            if (animationstate == 2) {
+                drawTile(coord1shift.tilex, coord1shift.tiley, col1[0], col1[1], col1[2]);
+                drawTile(coord2shift.tilex, coord2shift.tiley, col2[0], col2[1], col2[2]);
+            } else {
+                drawTile(coord2shift.tilex, coord2shift.tiley, col2[0], col2[1], col2[2]);
+                drawTile(coord1shift.tilex, coord1shift.tiley, col1[0], col1[1], col1[2]);
+            }
+        }
+    }
+
+
         
         // Render clusters
         renderClusters();
