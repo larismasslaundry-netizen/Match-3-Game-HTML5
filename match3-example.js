@@ -134,7 +134,7 @@ window.onload = function() {
             
             // Check for game over
             if (moves.length <= 0) {
-                gameover = true;
+                gameover = true;kirimSkorKeSheets(score);
             }
             
             // Let the AI bot make a move, if enabled
@@ -862,7 +862,26 @@ window.onload = function() {
             y: Math.round((e.clientY - rect.top)/(rect.bottom - rect.top)*canvas.height)
         };
     }
-    
+        var skorTerkirim = false;
+
+    function kirimSkorKeSheets(skorAkhir) {
+        if (skorTerkirim) return;
+        skorTerkirim = true;
+
+        var namaPemain = prompt("Game Over! Skor kamu: " + skorAkhir + "\nMasukkan nama kamu:", "Pemain");
+        if (!namaPemain) namaPemain = "Anonim";
+
+        fetch("https://google.com", {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                user: namaPemain,
+                skor: skorAkhir
+            })
+        });
+    }
+
     // Call init to start the game
     init();
 };
