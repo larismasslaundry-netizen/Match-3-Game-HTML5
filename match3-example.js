@@ -413,11 +413,42 @@ window.onload = function() {
         return { tilex: tilex, tiley: tiley};
     }
     
-    // Draw a tile with a color
+        // Draw a diamond/gem tile with a color
     function drawTile(x, y, r, g, b) {
+        var cx = x + level.tilewidth / 2;
+        var cy = y + level.tileheight / 2;
+        var w = level.tilewidth - 6;
+        var h = level.tileheight - 6;
+
+        // Gambar bentuk dasar diamond (segi lima berlian)
+        context.beginPath();
+        context.moveTo(cx - w * 0.28, cy - h * 0.45); // Kiri atas
+        context.lineTo(cx + w * 0.28, cy - h * 0.45); // Kanan atas
+        context.lineTo(cx + w * 0.5, cy - h * 0.1);   // Sudut kanan
+        context.lineTo(cx, cy + h * 0.48);            // Ujung runcing bawah
+        context.lineTo(cx - w * 0.5, cy - h * 0.1);   // Sudut kiri
+        context.closePath();
+
+        // Warna utama diamond
         context.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
-        context.fillRect(x + 2, y + 2, level.tilewidth - 4, level.tileheight - 4);
+        context.fill();
+
+        // Efek kilau cahaya putih di bagian atas diamond
+        context.beginPath();
+        context.moveTo(cx - w * 0.22, cy - h * 0.38);
+        context.lineTo(cx + w * 0.22, cy - h * 0.38);
+        context.lineTo(cx + w * 0.35, cy - h * 0.12);
+        context.lineTo(cx - w * 0.35, cy - h * 0.12);
+        context.closePath();
+        context.fillStyle = "rgba(255, 255, 255, 0.35)";
+        context.fill();
+
+        // Garis tepi agar diamond terlihat tajam
+        context.strokeStyle = "rgba(255, 255, 255, 0.6)";
+        context.lineWidth = 1.5;
+        context.stroke();
     }
+
     
     // Render clusters
     function renderClusters() {
