@@ -75,8 +75,7 @@ window.onload = function() {
     
     // Show available moves
     var showmoves = false;
-    
-    // The AI bot
+        // The AI bot
     var aibot = false;
     
     // Game Over
@@ -84,8 +83,7 @@ window.onload = function() {
     
     // Gui buttons
     var buttons = [ { x: 30, y: 240, width: 150, height: 50, text: "New Game"},
-                    { x: 30, y: 300, width: 150, height: 50, text: "Show Moves"},
-                    { x: 30, y: 360, width: 150, height: 50, text: "Enable AI Bot"}];
+                    { x: 30, y: 300, width: 150, height: 50, text: "Show Moves"}];
     
     // Initialize the game
     function init() {
@@ -110,6 +108,7 @@ window.onload = function() {
         // Enter main loop
         main(0);
     }
+
     
     // Main loop
     function main(tframe) {
@@ -897,32 +896,18 @@ function newGame() {
                     aibot = !aibot;
                     buttons[i].text = (aibot?"Disable":"Enable") + " AI Bot";
                 }
+            }        // Check if a button was clicked
+        for (var i=0; i<buttons.length; i++) {
+            if (pos.x >= buttons[i].x && pos.x < buttons[i].x+buttons[i].width &&
+                pos.y >= buttons[i].y && pos.y < buttons[i].y+buttons[i].height) {
+                
+                // Button i was clicked
+                if (i == 0) {
+                    // New Game
+                    newGame();
+                }
             }
         }
-    }
-    
-    function onMouseUp(e) {
-        // Reset dragging
-        drag = false;
-    }
-    
-    function onMouseOut(e) {
-        // Reset dragging
-        drag = false;
-    }
-    
-    // Get the mouse position
-    function getMousePos(canvas, e) {
-        var rect = canvas.getBoundingClientRect();
-        return {
-            x: Math.round((e.clientX - rect.left)/(rect.right - rect.left)*canvas.width),
-            y: Math.round((e.clientY - rect.top)/(rect.bottom - rect.top)*canvas.height)
-        };
-    }
-        // Logika penyelesaian tiap level (1 - 20) & Game Over
-function selesaikanLevel() {
-    if (gameover) return;
-    gameover = true;
 
     // Jika waktu 60 detik habis atau sudah menyelesaikan Level 20
     if (timeLeft <= 0 || currentLevel >= maxLevel) {
