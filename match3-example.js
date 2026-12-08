@@ -224,25 +224,33 @@ window.onload = function() {
                     
                     // Update moves and clusters
                     findMoves();
-                    findClusters();
-                }
-            } else if (animationstate == 3) {
-                // Rewind swapping animation
-                if (animationtime > animationtimetotal) {
-                    // Invalid swap, swap back
-                    swap(currentmove.column1, currentmove.row1, currentmove.column2, currentmove.row2);
-                    
-                    // Animation complete
-                    gamestate = gamestates.ready;
-                }
-            }
+                    } else if (animationstate == 2) {
+    // Swapping tiles animation
+    if (animationtime > animationtimetotal) {
+        // Swap the tiles
+        swap(currentmove.column1, currentmove.row1, currentmove.column2, currentmove.row2);
+        
+        // Check if the swap made a cluster
+        findClusters();
+        if (clusters.length > 0) {
+            // Valid swap, found one or more clusters
+            movesLeft--; // <--- TAMBAHAN: Kurangi 1 langkah setiap gerakan sah
             
-            // Update moves and clusters
-            findMoves();
-            findClusters();
+            // Prepare animation states
+            animationstate = 0;
+            animationtime = 0;
+            gamestate = gamestates.resolve;
+        } else {
+            // Invalid swap, Rewind swapping animation
+            animationstate = 3;
+            animationtime = 0;
         }
+        
+        // Update moves and clusters
+        findMoves();
+        findClusters();
     }
-    
+
     function updateFps(dt) {
         if (fpstime > 0.25) {
             // Calculate fps
@@ -282,12 +290,16 @@ window.onload = function() {
         var levelwidth = level.columns * level.tilewidth;
         var levelheight = level.rows * level.tileheight;
         context.fillStyle = "#000000";
-        context.fillRect(level.x - 4, level.y - 4, levelwidth + 8, levelheight + 8);
-        
-        // Render tiles
-        renderTiles();
-        
-        // Render clusters
+        // Draw score, level, time, and moves
+context.fillStyle = "#000000";
+context.font = "16px Verdana";
+drawCenterText("Level: " + currentLevel + " / " + maxLevel, 30, level.y + 15, 150);
+drawCenterText("Waktu: " + Math.ceil(timeLeft) + " dtk", 30, level.y + 40, 150);
+drawCenterText("Langkah: " + movesLeft, 30, level.y + 65, 150);
+
+context.font = "18px Verdana";
+drawCenterText("Skor: " + score, 30, level.y + 100, 150);
+
         renderClusters();
         
         // Render moves, when there are no clusters
@@ -304,16 +316,24 @@ window.onload = function() {
             context.font = "24px Verdana";
             drawCenterText("Game Over!", level.x, level.y + levelheight / 2 + 10, levelwidth);
         }
-    }
+    // Game Over / Level Selesai overlay
+if (gameover) {
+    context.fillStyle = "rgba(0, 0, 0, 0.8)";
+    context.fillRect(level.x, level.y, levelwidth, levelheight);
     
-    // Draw a frame with a border
-    function drawFrame() {
-        // Draw background and a border
-        context.fillStyle = "#d0d0d0";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.fillStyle = "#e8eaec";
-        context.fillRect(1, 1, canvas.width-2, canvas.height-2);
-        
+    context.fillStyle = "#ffffff";
+    context.font = "22px Verdana";
+    if (currentLevel < maxLevel && timeLeft > 0) {
+        drawCenterText("Level " + currentLevel + " Selesai!", level.x, level.y + levelheight / 2 - 10, levelwidth);
+        context.font = "14px Verdana";
+        drawCenterText("Menuju Level " + (currentLevel + 1) + "...", level.x, level.y + levelheight / 2 + 20, levelwidth);
+    } else {
+        drawCenterText("Game Over!", level.x, level.y + levelheight / 2 - 10, levelwidth);
+        context.font = "16px Verdana";
+        drawCenterText("Skor Akhir: " + score, level.x, level.y + levelheight / 2 + 20, levelwidth);
+    }
+}
+
         // Draw header
         context.fillStyle = "#303030";
         context.fillRect(0, 0, canvas.width, 65);
@@ -486,23 +506,29 @@ window.onload = function() {
     
     // Start a new game
     function newGame() {
-        // Reset score
-        score = 0;
-        
-        // Set the gamestate to ready
-        gamestate = gamestates.ready;
-        
-        // Reset game over
-        gameover = false;
-        skorTerkirim = false;
-        // Create the level
-        createLevel();
-        
-        // Find initial clusters and moves
-        findMoves();
-        findClusters(); 
-    }
+       // Start a new game
+function newGame() {
+    // Reset score & level
+    score = 0;
+    currentLevel = 1;
+    timeLeft = 60;
+    movesLeft = acakLangkah(); // Acak 15 - 30 langkah
     
+    // Set the gamestate to ready
+    gamestate = gamestates.ready;
+    
+    // Reset game over
+    gameover = false;
+    skorTerkirim = false;
+    
+    // Create the level
+    createLevel();
+    
+    // Find initial clusters and moves
+    findMoves();
+    findClusters();
+}
+
     // Create a random level
     function createLevel() {
         var done = false;
@@ -893,6 +919,30 @@ window.onload = function() {
             y: Math.round((e.clientY - rect.top)/(rect.bottom - rect.top)*canvas.height)
         };
     }
+        // Logika penyelesaian tiap level (1 - 20) & Game Over
+function selesaikanLevel() {
+    if (gameover) return;
+    gameover = true;
+
+    // Jika waktu 60 detik habis atau sudah menyelesaikan Level 20
+    if (timeLeft <= 0 || currentLevel >= maxLevel) {
+        setTimeout(function() {
+            kirimSkorKeSheets(score);
+        }, 500);
+    } else {
+        // Masih ada waktu & belum level 20 -> Lanjut ke level berikutnya setelah 1.5 detik
+        setTimeout(function() {
+            currentLevel++;
+            movesLeft = acakLangkah(); // Acak langkah baru 15-30 untuk level baru
+            createLevel();
+            findMoves();
+            findClusters();
+            gamestate = gamestates.ready;
+            gameover = false;
+        }, 1500);
+    }
+}
+
         var skorTerkirim = false;
 
     function kirimSkorKeSheets(skorAkhir) {
