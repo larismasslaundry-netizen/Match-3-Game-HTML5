@@ -30,15 +30,17 @@ window.onload = function() {
     };
     
     // All of the different tile colors in RGB
-        // All of the different tile colors in RGB
-    var tilecolors = [,
- ,
- ,
- ,
- ,
- ,
-        [255, 255, 255]
-    ];
+            // All of the different tile colors in RGB
+    var tilecolors = new Array(
+        new Array(255, 128, 128),
+        new Array(128, 255, 128),
+        new Array(128, 128, 255),
+        new Array(255, 255, 128),
+        new Array(255, 128, 255),
+        new Array(128, 255, 255),
+        new Array(255, 255, 255)
+    );
+
 
 
     
