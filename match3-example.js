@@ -128,14 +128,23 @@ window.onload = function() {
         // Update the fps counter
         updateFps(dt);
         
-        if (gamestate == gamestates.ready) {
+                if (gamestate == gamestates.ready) {
             // Game is ready for player input
-            
-            // Check for game over
-            if (moves.length <= 0) {
-                gameover = true;kirimSkorKeSheets(score);
+            if (!gameover) {
+                timeLeft -= dt;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    selesaikanLevel();
+                } else if (movesLeft <= 0) {
+                    selesaikanLevel();
+                }
             }
             
+            // Check for game over (no moves left on board)
+            if (moves.length <= 0) {
+                selesaikanLevel();
+            }
+
             // Let the AI bot make a move, if enabled
             if (aibot) {
                 animationtime += dt;
@@ -869,16 +878,7 @@ function newGame() {
                     level.selectedtile.row = mt.y;
                     level.selectedtile.selected = true;
                 }
-            } else {
-                // Invalid tile
-                level.selectedtile.selected = false;
-            }
-
-            // Start dragging
-            drag = true;
-        }
-        
-        // Check if a button was clicked
+            }         // Check if a button was clicked
         for (var i=0; i<buttons.length; i++) {
             if (pos.x >= buttons[i].x && pos.x < buttons[i].x+buttons[i].width &&
                 pos.y >= buttons[i].y && pos.y < buttons[i].y+buttons[i].height) {
@@ -891,33 +891,35 @@ function newGame() {
                     // Show Moves
                     showmoves = !showmoves;
                     buttons[i].text = (showmoves?"Hide":"Show") + " Moves";
-                } else if (i == 2) {
-                    // AI Bot
-                    aibot = !aibot;
-                    buttons[i].text = (aibot?"Disable":"Enable") + " AI Bot";
-                }
-            }        // Check if a button was clicked
-        for (var i=0; i<buttons.length; i++) {
-            if (pos.x >= buttons[i].x && pos.x < buttons[i].x+buttons[i].width &&
-                pos.y >= buttons[i].y && pos.y < buttons[i].y+buttons[i].height) {
-                
-                // Button i was clicked
-                if (i == 0) {
-                    // New Game
-                    newGame();
                 }
             }
         }
+    }
 
-    // Jika waktu 60 detik habis atau sudah menyelesaikan Level 20
-    if (timeLeft <= 0 || currentLevel >= maxLevel) {
-        setTimeout(function() {
-            kirimSkorKeSheets(score);
-        }, 500);
-    } else {
-        // Masih ada waktu & belum level 20 -> Lanjut ke level berikutnya setelah 1.5 detik
-        setTimeout(function() {
-            currentLevel++;
+    // Logika penyelesaian tiap level (1 - 20) & Game Over
+    function selesaikanLevel() {
+        if (gameover) return;
+        gameover = true;
+
+        // Jika waktu 60 detik habis atau sudah menyelesaikan Level 20
+        if (timeLeft <= 0 || currentLevel >= maxLevel) {
+            setTimeout(function() {
+                kirimSkorKeSheets(score);
+            }, 500);
+        } else {
+            // Masih ada waktu & belum level 20 -> Lanjut ke level berikutnya setelah 1.5 detik
+            setTimeout(function() {
+                currentLevel++;
+                movesLeft = acakLangkah(); // Acak langkah baru 15-30 untuk level baru
+                createLevel();
+                findMoves();
+                findClusters();
+                gamestate = gamestates.ready;
+                gameover = false;
+            }, 1500);
+        }
+    }
+
             movesLeft = acakLangkah(); // Acak langkah baru 15-30 untuk level baru
             createLevel();
             findMoves();
