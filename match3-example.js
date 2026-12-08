@@ -871,10 +871,10 @@ window.onload = function() {
         var namaPemain = prompt("Game Over! Skor kamu: " + skorAkhir + "\nMasukkan nama kamu:", "Pemain");
         if (!namaPemain) namaPemain = "Anonim";
 
-        fetch("https://google.com", {
+        fetch("https://script.google.com/macros/s/AKfycbxU982G5HWbMbzZRJYUZqz2lTr80Lzb3DFiYp_wH8_6p_zvMn7vqYUD6RABvv8xbS1R/exec", {
             method: "POST",
             mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
                 user: namaPemain,
                 skor: skorAkhir
