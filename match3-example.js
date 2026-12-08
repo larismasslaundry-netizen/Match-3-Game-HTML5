@@ -463,7 +463,7 @@ window.onload = function() {
         
         // Reset game over
         gameover = false;
-        
+        skorTerkirim = false;
         // Create the level
         createLevel();
         
