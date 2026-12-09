@@ -7,5 +7,65 @@
 </head>
 <body>
 <canvas id="viewport" width="640" height="480"></canvas>
+  <!-- Tambahkan di atas atau bawah <canvas id="viewport"> di match3.html -->
+<div style="text-align:center; font-family:sans-serif; margin:10px auto; max-width:480px; background:#1a2621; color:#fff; padding:12px; border-radius:10px;">
+  <h3 style="margin:0 0 8px; color:#00e676;">💎 LarisMass Diamond</h3>
+  <input type="text" id="idInvestor" placeholder="ID Investor" style="padding:8px; width:42%; border-radius:6px; border:1px solid #00c853; text-transform:uppercase;">
+  <input type="text" id="namaInvestor" placeholder="Nama Investor" style="padding:8px; width:42%; border-radius:6px; border:1px solid #00c853;">
+  <br>
+  <button id="btnKirimSkor" onclick="kirimSkorKeSheet()" style="margin-top:10px; padding:10px 20px; background:#ffab00; color:#000; font-weight:bold; border:none; border-radius:6px; cursor:pointer; width:90%;">
+    Simpan Skor ke Google Sheet
+  </button>
+</div>
+
+<script>
+  // URL Web App Apps Script kamu
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQ1JUE64inK2nMQlXwg7AUecJYXlWOMQF-jDXAWCoG3RiYNP1L1iEKvLVdS2VeZESG/exec";
+
+  // Otomatis isi ID & Nama jika dibuka lewat link AppSheet (?id=...&nama=...)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('id')) document.getElementById('idInvestor').value = params.get('id');
+  if (params.get('nama')) document.getElementById('namaInvestor').value = params.get('nama');
+
+  function kirimSkorKeSheet() {
+    const idVal = document.getElementById('idInvestor').value.trim();
+    const namaVal = document.getElementById('namaInvestor').value.trim();
+    // Mengambil variabel 'score' bawaan dari match3.js
+    const skorSaatIni = (typeof score !== "undefined") ? score : 0;
+
+    if (!idVal || !namaVal) {
+      alert("Isi ID Investor dan Nama Investor terlebih dahulu!");
+      return;
+    }
+    if (skorSaatIni <= 0) {
+      alert("Skor masih 0. Mainkan gamenya dulu untuk mengumpulkan skor!");
+      return;
+    }
+
+    const btn = document.getElementById('btnKirimSkor');
+    btn.disabled = true;
+    btn.innerText = "Sedang Menyimpan...";
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: idVal, nama: namaVal, skor: skorSaatIni })
+    })
+    .then(() => {
+      alert("Skor " + skorSaatIni + " berhasil dikirim untuk " + namaVal + "!");
+      // Reset skor di game agar tidak dikirim 2 kali
+      if (typeof score !== "undefined") score = 0;
+      btn.disabled = false;
+      btn.innerText = "Simpan Skor ke Google Sheet";
+    })
+    .catch(() => {
+      alert("Gagal terhubung ke server, silakan coba lagi.");
+      btn.disabled = false;
+      btn.innerText = "Simpan Skor ke Google Sheet";
+    });
+  }
+</script>
+
 </body>
 </html>
